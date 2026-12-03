@@ -1,0 +1,1 @@
+export const REIC_NODE="E";export const CENTRAL_REGISTRY="https://planetbintang.github.io/.L/reic-binary-core/registry.reicdb";export const PROTOCOL="static-registry-v1";export const EXTENSIONS=["node.reic","theme.reicss","runtime.reicjs","schema.reicdb","manual.reicg","layers.aeea","top-left.ae","bottom-right.ea","layer-order.ieje","routes.nz"];
