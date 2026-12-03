@@ -1,0 +1,9 @@
+{
+  "format": "AEEA/1",
+  "node": "E",
+  "layers": [
+    "layer-1",
+    "layer-2"
+  ],
+  "layout": "stacked"
+}
