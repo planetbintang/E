@@ -1,0 +1,8 @@
+{
+  "format": "PLANETBINTANG-REIC/1",
+  "node": "E",
+  "role": "distributed-documentation-node",
+  "central_core": "https://planetbintang.github.io/.L/reic-binary-core/registry.reicdb",
+  "entry": "index.html",
+  "protocol": "static-registry-v1"
+}
