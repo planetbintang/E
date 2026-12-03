@@ -1,0 +1,20 @@
+{
+  "format": "NZ/1",
+  "node": "E",
+  "home": "index.html",
+  "central_registry": "https://planetbintang.github.io/.L/reic-binary-core/registry.reicdb",
+  "routes": [
+    {
+      "path": "/",
+      "target": "index.html"
+    },
+    {
+      "path": "/manifest",
+      "target": "node.reic"
+    },
+    {
+      "path": "/database",
+      "target": "schema.reicdb"
+    }
+  ]
+}
