@@ -1,0 +1,100 @@
+// PLANETBINTANG — mesin lokalisasi Bahasa Indonesia
+// Format .ieje: modul JavaScript ES; shard repositori huruf E.
+// Aman secara bawaan: hanya pratinjau, tidak mengubah berkas sumber secara langsung.
+
+export const KONFIGURASI = Object.freeze({
+  format: "planetbintang-ieje/1",
+  bahasaSumber: "multi",
+  bahasaTujuan: "id",
+  hurufRepositori: "E",
+  pembagianKamus: "dua-huruf-awal",
+  jalankanOtomatis: false,
+  modeBawaan: "pratinjau",
+  wajibCadangkan: true,
+  wajibTinjau: true,
+  sumberKBBI: "KBBI Daring — Badan Pengembangan dan Pembinaan Bahasa",
+  sumberData: "KBBI_DATA_PATH (dataset yang diperoleh secara sah dan sesuai lisensinya)",
+  batasan: [
+    "KBBI adalah kamus Bahasa Indonesia, bukan kamus terjemahan semua bahasa.",
+    "Terjemahan hanya memakai glosarium dwibahasa yang telah ditinjau.",
+    "Jangan mengubah sintaks, nama variabel, nama fungsi, API, URL, perintah, kunci konfigurasi, atau data biner.",
+    "Jangan menganggap kata yang tidak ditemukan otomatis bukan Bahasa Indonesia."
+  ]
+});
+
+const norm = (s) => String(s ?? "").normalize("NFC").toLocaleLowerCase("id-ID").trim();
+const huruf = /^[a-z]$/i;
+export function kelompokKata(kata) {
+  const s = norm(kata).replace(/[^\p{L}]/gu, "");
+  if (!s) return null;
+  return s.slice(0, 2).padEnd(2, "_");
+}
+export function termasukRepositori(kata) {
+  return norm(kata).startsWith("e");
+}
+export function siapkanKamus(entri = []) {
+  const kelompok = new Map();
+  for (const item of entri) {
+    const kata = norm(typeof item === "string" ? item : item?.kata);
+    if (!kata || !termasukRepositori(kata)) continue;
+    const kunci = kelompokKata(kata);
+    if (!kelompok.has(kunci)) kelompok.set(kunci, []);
+    kelompok.get(kunci).push(typeof item === "string" ? { kata } : item);
+  }
+  return Object.fromEntries([...kelompok.entries()].sort(([a],[b]) => a.localeCompare(b)));
+}
+const JENIS_AMAN = new Set([".json", ".md", ".txt", ".yaml", ".yml", ".toml"]);
+const JALUR_LOKALISASI = /(^|\/)(i18n|l10n|locale|locales|translations|terjemahan|docs|dokumentasi)(\/|$)/i;
+export function layakDiperiksa(jalur) {
+  const p = String(jalur || "").replaceAll("\\", "/");
+  const ext = p.slice(p.lastIndexOf(".")).toLowerCase();
+  return JENIS_AMAN.has(ext) && JALUR_LOKALISASI.test(p) &&
+    !/(^|\/)(node_modules|vendor|dist|build|\.git)(\/|$)/i.test(p);
+}
+function bentukHuruf(asli, hasil) {
+  if (asli.toLocaleUpperCase("id-ID") === asli) return hasil.toLocaleUpperCase("id-ID");
+  if (asli[0]?.toLocaleUpperCase("id-ID") === asli[0]) return hasil[0].toLocaleUpperCase("id-ID") + hasil.slice(1);
+  return hasil;
+}
+// glosarium harus berupa pasangan istilah sumber -> padanan Indonesia yang telah disetujui.
+export function terjemahkanTeks(teks, glosarium = {}) {
+  let keluaran = String(teks ?? "");
+  const pasangan = Object.entries(glosarium).sort(([a],[b]) => b.length - a.length);
+  for (const [asal, padanan] of pasangan) {
+    if (!asal || !padanan) continue;
+    const pola = new RegExp("(^|[^\\p{L}\\p{N}_])(" +
+      asal.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") +
+      ")(?=$|[^\\p{L}\\p{N}_])", "giu");
+    keluaran = keluaran.replace(pola, (_m, awalan, kata) => awalan + bentukHuruf(kata, String(padanan)));
+  }
+  return keluaran;
+}
+// Menghasilkan usulan perubahan; tidak menulis atau menimpa berkas.
+export function buatPratinjau(berkas, glosarium = {}) {
+  const hasil = [];
+  for (const berkasItem of berkas || []) {
+    if (!layakDiperiksa(berkasItem.path)) continue;
+    const sebelum = String(berkasItem.content ?? "");
+    const sesudah = terjemahkanTeks(sebelum, glosarium);
+    if (sebelum !== sesudah) hasil.push({
+      path: berkasItem.path, sebelum, sesudah,
+      perluTinjauan: true, cadanganWajib: true
+    });
+  }
+  return { mode: "pratinjau", jumlahUsulan: hasil.length, perubahan: hasil };
+}
+export function terapkanSetelahPersetujuan(pratinjau, persetujuanEksplisit, penulisCadangan) {
+  if (!persetujuanEksplisit) throw new Error("Persetujuan eksplisit diperlukan.");
+  if (!pratinjau || pratinjau.mode !== "pratinjau") throw new Error("Pratinjau tidak sah.");
+  if (typeof penulisCadangan !== "function") throw new Error("Penyimpanan cadangan wajib tersedia.");
+  return pratinjau.perubahan.map((item) => {
+    penulisCadangan(item.path, item.sebelum);
+    return { path: item.path, content: item.sesudah, status: "siap-diterapkan" };
+  });
+}
+export const STATUS_DATA_KBBI = Object.freeze({
+  jumlahEntri: null,
+  edisi: "sinkronkan dari sumber resmi sebelum pemakaian",
+  status: "belum-diimpor",
+  catatan: "Jangan mengisi angka 250.000 atau jutaan sebagai jumlah aktual tanpa dataset terverifikasi."
+});
