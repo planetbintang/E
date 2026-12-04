@@ -1,8 +1,1 @@
-{
-  "format": "planetbintang-kata-ieje/1",
-  "kata": "ebonit",
-  "huruf_pertama": "e",
-  "huruf_kedua": "b",
-  "bahasa": "Indonesia",
-  "status_definisi": "menunggu-verifikasi-kamus"
-}
+{"kata":"ebonit","bahasa":"id","sumber":"KBBI v6.1.0 wordlist"}

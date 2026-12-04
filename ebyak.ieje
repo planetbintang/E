@@ -1,9 +1,1 @@
-{
-  "format": "planetbintang-kata-ieje/1",
-  "kata": "ebyak",
-  "huruf_pertama": "e",
-  "huruf_kedua": "b",
-  "bahasa": "Indonesia",
-  "sumber": "KBBI v6.1.0 wordlist",
-  "status_definisi": "perlu-verifikasi-entri-resmi"
-}
+{"kata":"ebyak","bahasa":"id","sumber":"KBBI v6.1.0 wordlist"}

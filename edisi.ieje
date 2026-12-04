@@ -1,8 +1,1 @@
-{
-  "format": "planetbintang-kata-ieje/1",
-  "kata": "edisi",
-  "huruf_pertama": "e",
-  "huruf_kedua": "d",
-  "bahasa": "Indonesia",
-  "status_definisi": "menunggu-verifikasi-kamus"
-}
+{"kata":"edisi","bahasa":"id","sumber":"KBBI v6.1.0 wordlist"}
